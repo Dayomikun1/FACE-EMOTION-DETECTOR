@@ -1,84 +1,45 @@
-Face Emotion Detection Web App
-A simple Flask-based web application that detects facial emotions from uploaded images using a trained CNN model.
+# Face Expression Classification — CNN and Flask
 
-Features
-Upload a face image via a web form.
+A Flask image-upload application that uses a saved convolutional neural network (CNN) to classify facial expressions into seven labels.
 
-Detect emotions such as happy, sad, angry, surprise, fear, disgust, and neutral.
+> **Important:** A facial-expression label is not reliable evidence of a person's true feelings, intentions or psychological state. This is an educational demonstration.
 
-Save user's name, email, detected emotion, and image path in an SQLite database.
+## Features and workflow
+1. The user enters a name and email address and uploads a JPG/PNG/JPEG image.
+2. Flask saves the image to `uploads/`.
+3. The image is resized to 48 × 48, converted to grayscale and normalized to 0–1.
+4. `face_emotionModel.h5` predicts one of seven labels.
+5. The page displays the predicted expression and a short message.
+6. A local SQLite database stores name, email, image path and predicted class.
 
-Simple, visually appealing HTML/CSS interface.
+**Labels:** `angry`, `disgust`, `fear`, `happy`, `sad`, `surprise`, `neutral`.
 
-Ready for deployment on Render.
+## CNN architecture
+The training script `model.py` defines two convolution/max-pooling blocks (32 and 64 filters), a dense layer of 128 neurons, dropout of 0.3 and a softmax output. It uses TensorFlow/Keras, an 80/20 training/validation split, 48 × 48 grayscale inputs, Adam, categorical cross-entropy and up to 20 epochs. The best model is checkpointed based on validation accuracy.
 
-Project Structure
+Training images are expected in class folders under `data/`, which are excluded from the repository. No independent numerical accuracy result is verified here.
 
-FACE_DETECTION/
-├── app.py
-├── model_training.py
-├── face_emotionModel.h5
-├── requirements.txt
-├── .gitignore
-├── database.db
-├── link_web_app.txt
-├── templates/
-│   └── index.html
-├── uploads/
-└── data/
+## Run locally
 
-
-Getting Started
-Prerequisites
-Python 3.9 or 3.10 (not 3.13)
-
-pip for package management
-
-
-Setup Steps
-Clone this repository
-
-bash
-git clone https://github.com/yourusername/your-repo-name.git
-
-cd FACE_DETECTION
-
-Create and activate a virtual environment
-
-bash
-python3.10 -m venv venv
-source venv/bin/activate  # macOS/Linux
-venv\Scripts\activate     # Windows
-Install dependencies
-
-bash
-pip install -r requirements.txt
-(Optional) Train the model
-
-Place your dataset images in data/ subdirectories, one per emotion.
-
-Edit and run model_training.py to generate face_emotionModel.h5.
-
-Run the web app locally
-
-bash
+```bash
+git clone https://github.com/Dayomikun1/FACE-EMOTION-DETECTOR.git
+cd FACE-EMOTION-DETECTOR
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r Requirements.txt
 python app.py
-Access the app at http://127.0.0.1:5000/
+```
 
-Deployment
-Push your code to GitHub.
+Visit `http://127.0.0.1:5000/`. The saved model must exist at the project root.
 
+## Key files
+- `app.py` — Flask upload, inference and SQLite logging
+- `model.py` — CNN training script
+- `face_emotionModel.h5` — saved trained model
+- `templates/index.html` — upload form
+- `Requirements.txt` — dependencies
+- `.gitignore` — ignores uploads, database and training data
 
-Deploy on Render with:
-
-Build command: pip install -r requirements.txt
-
-Start command: gunicorn app:app
-
-Save your web app link in link_web_app.txt.
-
-Contributing
-Pull requests are welcome!
-
-License
-MIT"# FACE-EMOTION-DETECTOR" 
+## Privacy, security and limitations
+**The current app collects personal information and saves uploaded images locally.** Do not accept real public submissions without informed consent, retention/deletion controls, stronger file validation, access controls and privacy protections. Flask debug mode is enabled in the current source and should be disabled in production. The app neither detects nor crops faces; it classifies the supplied image directly. Check that class index order matches training-folder order. Predictions may be affected by image quality, demographics, pose and lighting. Do not use outputs for surveillance, hiring, medical or other consequential decisions.
